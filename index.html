@@ -1,0 +1,179 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f1e8">
+<title>今日の教え</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #f5f1e8;
+  color: #333;
+  font-family: "Yu Mincho", "Hiragino Mincho ProN",
+    "Noto Serif JP", serif;
+}
+header {
+  text-align: center;
+  padding: 32px 16px 20px;
+}
+header h1 {
+  font-size: 30px;
+  letter-spacing: .15em;
+  margin: 0;
+}
+header p { color: #777; font-size: 13px; }
+main {
+  max-width: 650px;
+  margin: 0 auto;
+  padding: 10px 20px 50px;
+}
+.date {
+  text-align: center;
+  color: #777;
+  margin: 15px 0 25px;
+}
+.card {
+  background: #fffdf8;
+  border: 1px solid #e3dac9;
+  border-radius: 8px;
+  padding: 28px 24px;
+  box-shadow: 0 3px 12px #0000000b;
+}
+.book {
+  text-align: center;
+  color: #96764b;
+  letter-spacing: .15em;
+  font-size: 14px;
+}
+.original {
+  font-size: 25px;
+  line-height: 2;
+  text-align: center;
+  margin: 25px 0 12px;
+}
+.reading {
+  text-align: center;
+  color: #777;
+  font-size: 14px;
+  line-height: 1.9;
+}
+hr {
+  border: 0;
+  border-top: 1px solid #e5ddcf;
+  margin: 25px 0;
+}
+h2 {
+  font-size: 14px;
+  color: #96764b;
+  font-weight: normal;
+  margin-bottom: 8px;
+}
+.detail {
+  font-size: 16px;
+  line-height: 1.9;
+  white-space: pre-wrap;
+}
+button {
+  display: block;
+  margin: 25px auto 0;
+  padding: 12px 28px;
+  border: 1px solid #96764b;
+  border-radius: 4px;
+  background: transparent;
+  color: #765b36;
+  font-size: 15px;
+  cursor: pointer;
+}
+footer {
+  text-align: center;
+  color: #999;
+  font-size: 12px;
+  padding: 20px;
+}
+#error { color: #a33; text-align: center; }
+</style>
+</head>
+<body>
+<header>
+  <h1>今日の教え</h1>
+  <p>実語教・童子教に学ぶ</p>
+</header>
+
+<main>
+  <div class="date" id="date"></div>
+  <section class="card" id="content">
+    <p style="text-align:center">教えを読み込んでいます...</p>
+  </section>
+  <p id="error"></p>
+  <button onclick="showToday()">今日の教えを表示</button>
+</main>
+
+<footer>
+  今日の一つの教えを、日々の暮らしに。
+</footer>
+
+<script>
+// ★ここにGoogle Apps ScriptのURLを貼り付けてください
+const DATA_URL = "https://script.google.com/macros/s/AKfycbwPlcX_H3t4RovwOuFKchv2w-8ELe8ACfHCZNwpY745_XPfV9neYXdniZ6jWXZiyJMvMQ/exec";
+
+let teachings = [];
+
+function showToday() {
+  if (!teachings.length) return;
+
+  const today = new Date();
+  const start = new Date(today.getFullYear(), 0, 0);
+  const day = Math.floor((today - start) / 86400000);
+  const item = teachings[day % teachings.length];
+
+  document.getElementById("date").textContent =
+    today.getFullYear() + "年" +
+    (today.getMonth() + 1) + "月" +
+    today.getDate() + "日";
+
+  document.getElementById("content").innerHTML = `
+    <div class="book">${escapeHTML(item["書名"] || "")}</div>
+    <div class="original">${escapeHTML(item["原文"] || "")}</div>
+    <div class="reading">${escapeHTML(item["読み仮名"] || "")}</div>
+    <hr>
+    <h2>現代語訳</h2>
+    <div class="detail">${escapeHTML(item["現代語訳"] || "")}</div>
+    <hr>
+    <h2>解説</h2>
+    <div class="detail">${escapeHTML(item["解説"] || "")}</div>
+    <hr>
+    <h2>出典</h2>
+    <div class="detail">${escapeHTML(item["出典"] || "")}</div>
+  `;
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+async function loadTeachings() {
+  try {
+    const response = await fetch(DATA_URL);
+    if (!response.ok) throw new Error("データ取得に失敗しました");
+    teachings = await response.json();
+    showToday();
+  } catch (error) {
+    document.getElementById("content").textContent =
+      "教えを読み込めませんでした。URLを確認してください。";
+    document.getElementById("error").textContent = error.message;
+  }
+}
+
+loadTeachings();
+</script>
+</body>
+</html>
