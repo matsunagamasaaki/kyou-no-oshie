@@ -165,7 +165,6 @@ async function loadTeachings() {
     const response = await fetch(DATA_URL);
     if (!response.ok) throw new Error("データ取得に失敗しました");
     teachings = await response.json();
-    document.getElementById("error").textContent = JSON.stringify(teachings[0]);
     showToday();
   } catch (error) {
     document.getElementById("content").textContent =
