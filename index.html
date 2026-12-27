@@ -187,5 +187,17 @@ async function loadTeachings() {
 
 loadTeachings();
 </script>
+<script>
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(function(OneSignal) {
+    const button = document.getElementById("notifyButton");
+
+    if (button) {
+      button.addEventListener("click", async function() {
+        await OneSignal.Notifications.requestPermission();
+      });
+    }
+  });
+</script>
 </body>
 </html>
