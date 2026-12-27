@@ -224,61 +224,6 @@ async function loadTeachings() {
 
 loadTeachings();
 
-  
-
-function showToday() {
-  if (!teachings.length) return;
-
-  const today = new Date();
-  const start = new Date(today.getFullYear(), 0, 0);
-  const day = Math.floor((today - start) / 86400000);
-  const item = teachings[day % teachings.length];
-
-  document.getElementById("date").textContent =
-    today.getFullYear() + "年" +
-    (today.getMonth() + 1) + "月" +
-    today.getDate() + "日";
-
-  document.getElementById("content").innerHTML = `
-    <div class="book">${escapeHTML(item["書名"] || "")}</div>
-    <div class="original">${escapeHTML(item["原文"] || "")}</div>
-    <div class="reading">${escapeHTML(item["読み仮名"] || "")}</div>
-    <hr>
-    <h2>現代語訳</h2>
-    <div class="detail">${escapeHTML(item["現代語訳"] || "")}</div>
-    <hr>
-    <h2>解説</h2>
-    <div class="detail">${escapeHTML(item["解説"] || "")}</div>
-    <hr>
-    <h2>出典</h2>
-    <div class="detail">${escapeHTML(item["出典"] || "")}</div>
-  `;
-}
-
-function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[char]);
-}
-
-async function loadTeachings() {
-  try {
-    const response = await fetch(DATA_URL);
-    if (!response.ok) throw new Error("データ取得に失敗しました");
-    teachings = await response.json();
-    showToday();
-  } catch (error) {
-    document.getElementById("content").textContent =
-      "教えを読み込めませんでした。URLを確認してください。";
-    document.getElementById("error").textContent = error.message;
-  }
-}
-
-loadTeachings();
 </script>
 <script>
   window.OneSignalDeferred = window.OneSignalDeferred || [];
