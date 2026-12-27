@@ -129,7 +129,100 @@ footer {
 
 <script>
 // ★ここにGoogle Apps ScriptのURLを貼り付けてください
+
 const DATA_URL = "https://script.google.com/macros/s/AKfycbwPlcX_H3t4RovwOuFKchv2w-8ELe8ACfHCZNwpY745_XPfV9neYXdniZ6jWXZiyJMvMQ/exec";
+
+let teachings = [];
+let lastShownIndex = -1;
+
+// 日付を表示
+function updateDate(today) {
+  document.getElementById("date").textContent =
+    today.getFullYear() + "年" +
+    (today.getMonth() + 1) + "月" +
+    today.getDate() + "日";
+}
+
+// 最初に表示する今日の教え
+function showToday() {
+  if (!teachings.length) return;
+
+  const today = new Date();
+  const start = new Date(today.getFullYear(), 0, 0);
+  const day = Math.floor((today - start) / 86400000);
+
+  lastShownIndex = day % teachings.length;
+
+  updateDate(today);
+  displayTeaching(teachings[lastShownIndex]);
+}
+
+// ボタンを押したときに別の一句をランダム表示
+function showRandom() {
+  if (!teachings.length) return;
+
+  let nextIndex;
+
+  if (teachings.length === 1) {
+    nextIndex = 0;
+  } else {
+    do {
+      nextIndex = Math.floor(Math.random() * teachings.length);
+    } while (nextIndex === lastShownIndex);
+  }
+
+  lastShownIndex = nextIndex;
+
+  updateDate(new Date());
+  displayTeaching(teachings[lastShownIndex]);
+}
+
+// 教えの内容を画面に表示
+function displayTeaching(item) {
+  document.getElementById("content").innerHTML = `
+    <div class="book">${escapeHTML(item["書名"] || "")}</div>
+    <div class="original">${escapeHTML(item["原文"] || "")}</div>
+    <div class="reading">${escapeHTML(item["読み仮名"] || "")}</div>
+    <hr>
+    <h2>現代語訳</h2>
+    <div class="detail">${escapeHTML(item["現代語訳"] || "")}</div>
+    <hr>
+    <h2>解説</h2>
+    <div class="detail">${escapeHTML(item["解説"] || "")}</div>
+    <hr>
+    <h2>出典</h2>
+    <div class="detail">${escapeHTML(item["出典"] || "")}</div>
+  `;
+}
+
+// HTMLとして誤動作しないよう文字を処理
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+// Googleスプレッドシートから教えを取得
+async function loadTeachings() {
+  try {
+    const response = await fetch(DATA_URL);
+    if (!response.ok) throw new Error("データ取得に失敗しました");
+
+    teachings = await response.json();
+    showToday();
+
+  } catch (error) {
+    document.getElementById("content").textContent =
+      "教えを読み込めませんでした。URLを確認してください。";
+    document.getElementById("error").textContent = error.message;
+  }
+}
+
+loadTeachings();
 
 let teachings = [];
 
